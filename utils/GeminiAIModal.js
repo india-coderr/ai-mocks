@@ -1,8 +1,10 @@
 import { GoogleGenAI } from '@google/genai';
 
+const apiKey = process.env.NEXT_PUBLIC_GEMINI_API_KEY || process.env.GEMINI_API_KEY || '';
+
 // Initialize the Google Gen AI client with your API key from .env.local
 export const ai = new GoogleGenAI({
-    apiKey: process.env.NEXT_PUBLIC_GEMINI_API_KEY || process.env.GEMINI_API_KEY,
+    apiKey: apiKey,
 });
 
 // Generation configuration for gemini-4-hydrogen

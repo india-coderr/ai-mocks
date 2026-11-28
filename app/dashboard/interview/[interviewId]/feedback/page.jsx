@@ -29,7 +29,7 @@ function FeedbackContent() {
     }
 
     return (
-        <div className='p-10'>
+        <div className='p-6 md:p-10 max-w-5xl mx-auto'>
             {feedbackList?.length === 0 ? (
                 <h2 className='font-bold text-xl text-gray-500'>No Interview Record Found!</h2>  
             ) : (   

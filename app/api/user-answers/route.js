@@ -5,6 +5,12 @@ import { UserAnswers } from '@/utils/schema';
 
 export async function GET(request) {
   try {
+    if (!db) {
+      return NextResponse.json(
+        { error: 'Database connection not initialized. Please configure DATABASE_URL or NEXT_PUBLIC_DRIZZLE_DB_URL in environment variables.' },
+        { status: 503 }
+      );
+    }
     const { searchParams } = new URL(request.url);
     const mockId = searchParams.get('mockId');
 
@@ -33,6 +39,12 @@ export async function GET(request) {
 
 export async function POST(request) {
   try {
+    if (!db) {
+      return NextResponse.json(
+        { error: 'Database connection not initialized. Please configure DATABASE_URL or NEXT_PUBLIC_DRIZZLE_DB_URL in environment variables.' },
+        { status: 503 }
+      );
+    }
     const body = await request.json();
     const {
       mockId,

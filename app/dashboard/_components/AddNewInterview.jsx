@@ -16,6 +16,7 @@ import { chatSession } from '@/utils/GeminiAIModal';
 import { v4 as uuidv4 } from 'uuid';
 import { useUser } from '@clerk/nextjs';
 import moment from 'moment';
+import { toast } from 'sonner';
 
 function AddNewInterview() {
   const [openDialog, setOpenDialog] = useState(false)
@@ -29,11 +30,41 @@ function AddNewInterview() {
   const onSubmit = async (e) => {
     e.preventDefault()
     setLoading(true)
-    console.log({ jobPosition, jobDesc, jobExperience })
-
-    const InputPrompt = `Job Position: ${jobPosition}, Job Description: ${jobDesc}, Years of Experience: ${jobExperience}. Depends on this information, please give us ${process.env.NEXT_PUBLIC_INTERVIEW_QUESTION_COUNT || 5} interview questions with answers in JSON format. Give question and answer as fields in JSON.`;
 
     try {
+      // Check subscription quota
+      const userEmail = user?.primaryEmailAddress?.emailAddress;
+      if (userEmail) {
+        const [subRes, intRes] = await Promise.all([
+          fetch(`/api/user-subscription?userEmail=${encodeURIComponent(userEmail)}`),
+          fetch(`/api/interview?userEmail=${encodeURIComponent(userEmail)}`),
+        ]);
+        const subData = await subRes.json();
+        const intData = await intRes.json();
+        const currentPlan = subData?.plan || 'free';
+        const interviewCount = Array.isArray(intData) ? intData.length : 0;
+
+        if (currentPlan === 'free' && interviewCount >= 3) {
+          toast.error("Free limit reached (3 mock interviews). Please upgrade to Basic or Pro!");
+          setOpenDialog(false);
+          router.push('/dashboard/pricing');
+          setLoading(false);
+          return;
+        }
+
+        if (currentPlan === 'basic' && interviewCount >= 15) {
+          toast.error("Basic plan limit reached (15 mock interviews). Upgrade to Pro for unlimited!");
+          setOpenDialog(false);
+          router.push('/dashboard/pricing');
+          setLoading(false);
+          return;
+        }
+      }
+
+      console.log({ jobPosition, jobDesc, jobExperience })
+
+      const InputPrompt = `Job Position: ${jobPosition}, Job Description: ${jobDesc}, Years of Experience: ${jobExperience}. Depends on this information, please give us ${process.env.NEXT_PUBLIC_INTERVIEW_QUESTION_COUNT || 5} interview questions with answers in JSON format. Give question and answer as fields in JSON.`;
+
       const result = await chatSession.sendMessage(InputPrompt);
       const MockJsonResp = (result.response.text()).replace(/```json/g, '').replace(/```/g, '').trim();
       console.log(JSON.parse(MockJsonResp));

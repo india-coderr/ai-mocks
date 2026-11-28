@@ -23,5 +23,12 @@ export const UserAnswers = pgTable('userAnswers', {
   createdAt: varchar('createdAt'),
 });
 
-// Alias for convenience / backwards compatibility
-export const UserAnswer = UserAnswers;
+export const UserSubscription = pgTable('userSubscription', {
+  id: serial('id').primaryKey(),
+  userEmail: varchar('userEmail').notNull(),
+  plan: varchar('plan').notNull(),
+  orderId: varchar('orderId').notNull(),
+  paymentId: varchar('paymentId').unique(),
+  status: varchar('status').default('active'),
+  createdAt: varchar('createdAt'),
+});
